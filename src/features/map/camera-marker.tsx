@@ -1,6 +1,6 @@
 import { memo, useRef, useState } from 'react'
 import { useObjectRenderer } from './object-renderer'
-import { Navigation } from 'lucide-react'
+import { Check, Navigation, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cameraLabels, max360Fov, min360Fov, type CameraAngle, type DroneBrief, type Position } from '@/features/briefs/model/brief'
@@ -11,6 +11,8 @@ import { useHoverHandles } from './use-hover-handles'
 import { cameraArrowOffset, cameraDirectionLayout } from './camera-directions'
 import { useMapObjectScale } from './map-object-scale'
 import { PanoramaFocusCone } from './panorama-focus'
+import { useLongPressCopy } from './use-long-press-copy'
+import { formatCoordinate } from '@/features/briefs/components/point-coordinates'
 import { useCameraAimGesture, type CameraAim } from './use-camera-aim-gesture'
 
 type Props = {
@@ -48,6 +50,7 @@ export const CameraMarker = memo(function CameraMarker({ angle, editable, select
   const altCopy = useRef(false)
   const duplicating = useRef(false)
   const [ghost, setGhost] = useState(false)
+  const longPress = useLongPressCopy(formatCoordinate(angle.position))
   const [markerKey, setMarkerKey] = useState(0)
   const [draft, setDraft] = useState<{ source: CameraAngle; value: CameraAngle } | null>(null)
   const visible = draft?.source === angle ? draft.value : angle
@@ -143,8 +146,10 @@ export const CameraMarker = memo(function CameraMarker({ angle, editable, select
           }}
           onClick={(event) => { event.stopPropagation(); altCopy.current = false; onSelect(event.ctrlKey || event.shiftKey) }}>{symbol}</Button>
           : selectable ? <Button type="button" size="icon" variant="outline" aria-label={name} aria-pressed={selected}
-            className={'relative cursor-pointer rounded-full border-2 shadow-md ' + appearance.className + (selected ? ' ring-2 ring-primary ring-offset-2' : '')}
-            onClick={(event) => { event.stopPropagation(); onSelect(event.ctrlKey || event.shiftKey) }}>{symbol}</Button>
+            className={'relative cursor-pointer select-none rounded-full border-2 shadow-md [-webkit-touch-callout:none] ' + appearance.className + (selected ? ' ring-2 ring-primary ring-offset-2' : '')}
+            {...longPress.handlers}
+            onClick={(event) => { event.stopPropagation(); if (!longPress.consumeClick()) onSelect(event.ctrlKey || event.shiftKey) }}>
+            {longPress.result === 'copied' ? <Check className="size-5" aria-label="Coordinate copied" /> : longPress.result === 'failed' ? <X className="size-5" aria-label="Could not copy coordinate" /> : symbol}</Button>
           : <span role="img" aria-label={name} className={'relative inline-flex size-9 items-center justify-center rounded-full border-2 shadow-md ' + appearance.className}>{symbol}</span>}
         <Badge data-camera-badge aria-hidden="true" className="pointer-events-none absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border-2 border-background p-0 text-[10px] leading-none tabular-nums shadow-sm">{shownNumber}</Badge>
         {directional && <CameraArrows offsets={offsets} directionDegrees={visible.directionDegrees} color={appearance.color} />}

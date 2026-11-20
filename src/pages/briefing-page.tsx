@@ -9,6 +9,7 @@ import { BriefingDetails } from '@/features/briefs/components/briefing-details'
 import { useBriefingAddress } from '@/features/briefs/components/use-pdf-address'
 import { pdfProjectPosition } from '@/features/briefs/export/pdf-project'
 import { BriefingMapLayers } from '@/features/briefs/components/briefing-map-layers'
+import { PointCoordinatesDialog } from '@/features/briefs/components/point-coordinates-dialog'
 import { PointHeightsCallout } from '@/features/briefs/components/point-heights-callout'
 import { useLocalImages } from '@/features/briefs/state/use-local-images'
 import type { BriefAction, BriefSession } from '@/features/briefs/state/brief-session'
@@ -49,10 +50,11 @@ export function BriefingPage({ session, dispatch, error, imageTransport, present
     <div className="relative min-h-0 min-w-0 flex-1">
       <MapPanel presentation="briefing" objectSizePercent={presentation.overlaySize} images={images} selectedCameraIds={selectedCameraIds} onSelectCamera={selectCamera} session={shown} dispatch={dispatch} tool={idleTool} onToolChange={() => {}} selectedId={selectedId} onSelect={select} hiddenKinds={hiddenKinds}
         pointCallout={selectedId && brief.angles.some((angle) => angle.id === selectedId && angle.type !== 'extra-coverage') ? <PointHeightsCallout brief={brief} angleId={selectedId} language={presentation.language} onClose={() => select(null)} /> : null}
-        bottomLeading={!infoOpen && <Button type="button" variant="destructive" aria-expanded={false} aria-controls="briefing-details" onClick={() => setInfoOpen(true)}
+        bottomLeading={<div className="flex items-center gap-2">{!infoOpen && <Button type="button" variant="destructive" aria-expanded={false} aria-controls="briefing-details" onClick={() => setInfoOpen(true)}
           className="pointer-events-auto h-[2.875rem] !rounded-lg px-4 bg-red-700 text-white shadow-sm hover:bg-red-700/90 dark:bg-red-700 animate-glow motion-reduce:animate-none lg:hidden">
           {copy.instructions}
         </Button>}
+        <PointCoordinatesDialog brief={brief} language={presentation.language} /></div>}
         layerControls={(sliders) => <BriefingMapLayers brief={brief} sliders={sliders} language={presentation.language} hiddenKinds={hiddenKinds} onHiddenKinds={setHiddenKinds} scanSplit={scanOnly}
           floorplanVisible={session.visibility.imageOverlays}
           onFloorplanVisible={(visible) => dispatch({ type: 'visibility', layer: 'imageOverlays', visible })}
