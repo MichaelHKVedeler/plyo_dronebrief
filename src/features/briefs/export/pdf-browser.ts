@@ -1,3 +1,4 @@
+import { downloadBytes } from '@/lib/download'
 import type { PdfAssets, PdfReference } from './pdf-types'
 import { readLocalImage } from '../storage/local-images'
 
@@ -31,8 +32,5 @@ export async function pdfReference(file: File, caption: string): Promise<PdfRefe
 }
 
 export function downloadPdf(bytes: Uint8Array, filename: string) {
-  const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }))
-  const link = document.createElement('a')
-  link.href = url; link.download = filename; document.body.append(link)
-  try { link.click() } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60_000) }
+  downloadBytes(bytes, filename, 'application/pdf')
 }

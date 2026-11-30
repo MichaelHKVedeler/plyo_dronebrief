@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Check, Copy, LocateFixed } from 'lucide-react'
+import { Check, Copy, Download, LocateFixed } from 'lucide-react'
+import { downloadBytes } from '@/lib/download'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { DroneBrief } from '../model/brief'
 import type { PdfLanguage } from '../export/pdf-copy'
+import { djiKmz, flightStops } from '../export/dji-kmz'
 import { briefingCopy } from './briefing-copy'
 import { briefPointCoordinates, formatCoordinate, heightsText } from './point-coordinates'
 
@@ -12,6 +14,7 @@ export function PointCoordinatesDialog({ brief, language }: { brief: DroneBrief;
   const copy = briefingCopy[language]
   const [copied, setCopied] = useState<{ id: string; ok: boolean } | null>(null)
   const points = briefPointCoordinates(brief)
+  const stops = flightStops(brief)
   function copyPoint(id: string, text: string) {
     navigator.clipboard.writeText(text).then(() => setCopied({ id, ok: true }), () => setCopied({ id, ok: false }))
   }
@@ -20,13 +23,14 @@ export function PointCoordinatesDialog({ brief, language }: { brief: DroneBrief;
       <Button type="button" variant="outline" size="icon" aria-label={copy.coordinates} title={copy.coordinates}
         className="pointer-events-auto size-[2.875rem] !rounded-lg bg-card shadow-sm"><LocateFixed className="size-5" /></Button>
     </DialogTrigger>
-    <DialogContent className="flex max-h-[85dvh] flex-col gap-3">
+    {/* A minmax(0,1fr) middle grid row gives the scroll area a definite height, so its viewport scrolls instead of growing. */}
+    <DialogContent className="max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)_auto] gap-3">
       <DialogHeader>
         <DialogTitle>{copy.coordinates}</DialogTitle>
         <DialogDescription>{copy.coordinatesHint}</DialogDescription>
       </DialogHeader>
       {points.length === 0 ? <p className="text-sm text-muted-foreground">{copy.noPoints}</p>
-        : <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
+        : <ScrollArea className="min-h-0 [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
           <ul className="grid gap-1 pr-3">
             {points.map((point) => {
               const coordinate = formatCoordinate(point.position)
@@ -46,6 +50,10 @@ export function PointCoordinatesDialog({ brief, language }: { brief: DroneBrief;
             })}
           </ul>
         </ScrollArea>}
+      {stops.length > 0 && <div className="grid gap-2 border-t pt-3">
+        <p className="text-xs text-muted-foreground">{copy.flightPathDisclaimer}</p>
+        <Button type="button" onClick={() => downloadBytes(djiKmz(stops), 'dronebrief-flight-path.kmz', 'application/vnd.google-earth.kmz')}><Download />{copy.downloadFlightPath}</Button>
+      </div>}
     </DialogContent>
   </Dialog>
 }

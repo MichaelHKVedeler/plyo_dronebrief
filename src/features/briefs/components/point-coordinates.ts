@@ -1,6 +1,6 @@
 import { rigArrows } from '@/features/map/geometry'
 import { numberedCameras } from '../model/camera-numbers'
-import { cameraLabels, circleRigs, effectivePanoramaHeights, effectiveRigHeights, formatHeightsMeters, rigPointLabel, type CameraAngle, type DroneBrief, type Position } from '../model/brief'
+import { cameraLabels, circleRigs, effectivePanoramaHeights, effectiveRigHeights, formatHeightsMeters, type CameraAngle, type DroneBrief, type Position } from '../model/brief'
 import type { BriefingCopy } from './briefing-copy'
 
 /** Plain "lat, lng" that drone apps such as DJI Fly accept when pasted. Six decimals is about 10 cm. */
@@ -28,7 +28,7 @@ export function briefPointCoordinates(brief: DroneBrief) {
   }))
   const rigs = circleRigs(brief)
   const arrows = rigs.flatMap((rig, rigIndex) => rigArrows(rig).map((arrow) => ({
-    id: `${rig.id}:${arrow.number}`, name: rigPointLabel(rigs.length, rigIndex, arrow.number), position: arrow.position, heightsMeters: effectiveRigHeights(brief, rig),
+    id: `${rig.id}:${arrow.number}`, name: `Circle ${rigIndex + 1}.${arrow.number}`, position: arrow.position, heightsMeters: effectiveRigHeights(brief, rig),
   })))
   return [...cameras, ...arrows]
 }

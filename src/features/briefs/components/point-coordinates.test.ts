@@ -16,7 +16,7 @@ test('lists camera points and rig arrows with their heights, skipping extra cove
   }
   const points = briefPointCoordinates(brief)
   expect(points.map((point) => [point.name, point.heightsMeters])).toEqual([
-    ['360 1', [2, 5]], ['DSLR 1', null], ['R1', [30]], ['R2', [30]], ['R3', [30]],
+    ['360 1', [2, 5]], ['DSLR 1', null], ['Circle 1.1', [30]], ['Circle 1.2', [30]], ['Circle 1.3', [30]],
   ])
   expect(formatCoordinate(position)).toBe('59.913869, 10.752245')
 })
